@@ -1,562 +1,482 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Shanmuga Piriya — MERN Stack Developer</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shanmuga Piriya — Frontend React Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --cream: #faf6f1;
-    --dark: #1a1a1a;
-    --accent: #c8522a;
-    --muted: #7a7069;
-    --border: #e8e0d6;
-    --card-bg: #fff;
+  :root{
+    --ink:#0D1210;
+    --panel:#141A16;
+    --panel-2:#171E19;
+    --line:#232C26;
+    --paper:#E7E4D8;
+    --muted:#7C8A80;
+    --comment:#5B6960;
+    --gold:#E5B24A;
+    --violet:#B392F0;
+    --mint:#7FD1A6;
+    --danger:#E5716A;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--mono);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+
+  /* ===== Title bar ===== */
+  .titlebar{
+    position:sticky; top:0; z-index:40;
+    display:flex; align-items:center; gap:10px;
+    padding:10px 16px;
+    background:var(--panel);
+    border-bottom:1px solid var(--line);
+  }
+  .dots{display:flex; gap:6px;}
+  .dot{width:10px;height:10px;border-radius:50%;}
+  .dot.r{background:#E5716A;} .dot.y{background:#E5B24A;} .dot.g{background:#7FD1A6;}
+  .titlebar .filename{
+    margin-left:6px; color:var(--muted); font-size:12px; letter-spacing:.02em;
+  }
+  .titlebar .filename strong{color:var(--paper); font-weight:500;}
+
+  /* ===== Tab bar ===== */
+  .tabbar{
+    position:sticky; top:33px; z-index:39;
+    display:flex; overflow-x:auto;
+    background:var(--panel-2);
+    border-bottom:1px solid var(--line);
+    scrollbar-width:none;
+  }
+  .tabbar::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:0 0 auto;
+    display:flex; align-items:center; gap:8px;
+    padding:10px 18px;
+    font-size:13px;
+    color:var(--muted);
+    background:transparent;
+    border:none; border-right:1px solid var(--line);
+    cursor:pointer;
+    font-family:var(--mono);
+    white-space:nowrap;
+    position:relative;
+  }
+  .tab .sq{width:8px;height:8px;border-radius:2px;background:var(--gold); opacity:.55;}
+  .tab.active{ color:var(--paper); background:var(--ink); }
+  .tab.active::after{
+    content:""; position:absolute; left:0; right:0; top:-1px; height:2px; background:var(--gold);
+  }
+  .tab:hover{color:var(--paper);}
+  .tab:focus-visible{outline:2px solid var(--gold); outline-offset:-2px;}
+
+  /* ===== Editor layout ===== */
+  .editor{ display:flex; }
+  .gutter-spacer{ width:52px; flex:0 0 auto; }
+  main{ flex:1; min-width:0; }
+
+  .block{
+    position:relative;
+    padding:34px 28px 34px 0;
+    border-bottom:1px dashed var(--line);
+    counter-reset: line;
+  }
+  .block:last-of-type{border-bottom:none;}
+
+  .line{
+    counter-increment: line;
+    position:relative;
+    padding-left:74px;
+    min-height:24px;
+    display:flex;
+    align-items:flex-start;
+  }
+  .line::before{
+    content: counter(line);
+    position:absolute; left:0; width:52px;
+    text-align:right; padding-right:20px;
+    color:#3A453D;
+    font-size:12px;
+    line-height:24px;
+    user-select:none;
+  }
+  .line.hl::before{ color:var(--muted); }
+
+  .code{ font-size:13.5px; line-height:24px; }
+  .kw{color:var(--violet);}
+  .tag{color:var(--gold);}
+  .str{color:var(--mint);}
+  .com{color:var(--comment); font-style:italic;}
+  .prop{color:#7FB0D6;}
+  .punc{color:var(--muted);}
+
+  .prose{
+    font-family:var(--sans);
+    color:var(--paper);
+    font-size:14.5px;
+    line-height:1.7;
+    padding-left:0;
   }
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  section{ scroll-margin-top:80px; }
 
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--cream);
-    color: var(--dark);
-    font-size: 16px;
-    line-height: 1.7;
-    overflow-x: hidden;
+  /* ===== Hero ===== */
+  .hero{ padding-top:46px; }
+  .hero h1{
+    margin:0 0 4px 0;
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:clamp(28px,5vw,44px);
+    letter-spacing:-0.01em;
   }
-
-  /* ── NAV ── */
-  nav {
-    position: fixed; top: 0; left: 0; right: 0;
-    z-index: 100;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 1.4rem 6vw;
-    background: rgba(250,246,241,0.92);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
+  .hero h1 .tag{font-weight:700;}
+  .hero .role{
+    font-family:var(--sans);
+    color:var(--mint);
+    font-size:15px;
+    margin:0 0 20px 0;
   }
-  .nav-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.3rem; font-weight: 700;
-    letter-spacing: 0.02em; color: var(--dark); text-decoration: none;
+  .badges{ display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 8px 0; }
+  .badge{
+    font-family:var(--mono); font-size:12px;
+    padding:5px 10px; border-radius:5px;
+    background:var(--panel); border:1px solid var(--line); color:var(--muted);
   }
-  .nav-links { display: flex; gap: 2rem; list-style: none; }
-  .nav-links a {
-    text-decoration: none; color: var(--muted);
-    font-size: 0.88rem; font-weight: 500; letter-spacing: 0.04em;
-    text-transform: uppercase; transition: color 0.2s;
+  .badge.pulse{ color:var(--mint); border-color:#2E4B3B; }
+  .badge.pulse .led{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:var(--mint); margin-right:6px;
+    box-shadow:0 0 0 0 rgba(127,209,166,.6);
+    animation: pulse 1.8s infinite;
   }
-  .nav-links a:hover { color: var(--accent); }
-  .nav-cta {
-    background: var(--dark); color: var(--cream);
-    padding: 0.55rem 1.4rem; border-radius: 2px;
-    font-size: 0.82rem; font-weight: 500;
-    text-decoration: none; letter-spacing: 0.06em; text-transform: uppercase;
-    transition: background 0.2s;
-  }
-  .nav-cta:hover { background: var(--accent); }
-
-  /* ── HERO ── */
-  #hero {
-    min-height: 100vh;
-    display: grid; grid-template-columns: 1fr 1fr;
-    align-items: center;
-    padding: 0 6vw;
-    padding-top: 80px;
-    gap: 4rem;
-  }
-  .hero-label {
-    font-size: 0.8rem; font-weight: 500;
-    letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--accent); margin-bottom: 1.2rem;
-  }
-  .hero-headline {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(2.8rem, 5vw, 4.4rem);
-    line-height: 1.12; font-weight: 900;
-    color: var(--dark); margin-bottom: 1.5rem;
-  }
-  .hero-headline em { font-style: italic; color: var(--accent); }
-  .hero-sub {
-    font-size: 1.05rem; color: var(--muted);
-    max-width: 440px; margin-bottom: 2.4rem;
-  }
-  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
-  .btn-primary {
-    background: var(--accent); color: #fff;
-    padding: 0.85rem 2rem; border-radius: 2px;
-    font-size: 0.88rem; font-weight: 500; letter-spacing: 0.06em;
-    text-transform: uppercase; text-decoration: none;
-    transition: opacity 0.2s;
-  }
-  .btn-primary:hover { opacity: 0.85; }
-  .btn-outline {
-    border: 1.5px solid var(--dark); color: var(--dark);
-    padding: 0.85rem 2rem; border-radius: 2px;
-    font-size: 0.88rem; font-weight: 500; letter-spacing: 0.06em;
-    text-transform: uppercase; text-decoration: none;
-    transition: background 0.2s, color 0.2s;
-  }
-  .btn-outline:hover { background: var(--dark); color: var(--cream); }
-
-  /* Hero right — visual card */
-  .hero-visual {
-    background: var(--dark);
-    border-radius: 4px;
-    padding: 3rem 2.5rem;
-    color: var(--cream);
-    position: relative;
-    overflow: hidden;
-  }
-  .hero-visual::before {
-    content: '';
-    position: absolute; top: -40px; right: -40px;
-    width: 180px; height: 180px;
-    border-radius: 50%;
-    background: var(--accent);
-    opacity: 0.18;
-  }
-  .hero-visual-name {
-    font-family: 'Playfair Display', serif;
-    font-size: 2rem; font-weight: 700;
-    margin-bottom: 0.3rem;
-  }
-  .hero-visual-role {
-    font-size: 0.85rem; letter-spacing: 0.1em;
-    text-transform: uppercase; color: var(--accent);
-    margin-bottom: 2rem;
-  }
-  .stat-row { display: flex; gap: 2.5rem; margin-bottom: 2rem; }
-  .stat-num {
-    font-family: 'Playfair Display', serif;
-    font-size: 2.2rem; font-weight: 900; color: #fff;
-    display: block; line-height: 1;
-  }
-  .stat-label { font-size: 0.78rem; color: rgba(255,255,255,0.55); margin-top: 0.25rem; }
-  .hero-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .tag {
-    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-    color: rgba(255,255,255,0.75); padding: 0.3rem 0.75rem;
-    border-radius: 2px; font-size: 0.78rem; letter-spacing: 0.04em;
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(127,209,166,.5);}
+    70%{box-shadow:0 0 0 6px rgba(127,209,166,0);}
+    100%{box-shadow:0 0 0 0 rgba(127,209,166,0);}
   }
 
-  /* ── SECTION WRAPPER ── */
-  section { padding: 6rem 6vw; }
-  .section-label {
-    font-size: 0.78rem; font-weight: 500;
-    letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--accent); margin-bottom: 0.8rem;
+  .cursor{
+    display:inline-block; width:8px; height:18px; background:var(--gold);
+    margin-left:4px; vertical-align:-3px;
+    animation: blink 1s steps(1) infinite;
   }
-  .section-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(2rem, 3.5vw, 2.8rem);
-    font-weight: 900; line-height: 1.15;
-    color: var(--dark); margin-bottom: 1.2rem;
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .contact-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+  .btn{
+    font-family:var(--mono); font-size:13px;
+    padding:10px 16px; border-radius:6px;
+    background:var(--gold); color:#161008; font-weight:600;
+    border:1px solid var(--gold); cursor:pointer; text-decoration:none;
+    display:inline-flex; align-items:center; gap:8px;
   }
-  .section-sub {
-    font-size: 1rem; color: var(--muted); max-width: 600px;
-    margin-bottom: 3rem;
-  }
-  .divider {
-    width: 48px; height: 3px; background: var(--accent);
-    margin-bottom: 1.4rem; border-radius: 2px;
+  .btn.ghost{ background:transparent; color:var(--paper); border-color:var(--line); font-weight:500; }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:focus-visible{ outline:2px solid var(--mint); outline-offset:2px; }
+
+  /* ===== Skills chips ===== */
+  .skill-group{ margin-bottom:4px; }
+  .skill-group .key{ color:var(--prop); }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; padding-left:74px; margin:2px 0 18px 0;}
+  .chip{
+    font-size:12.5px; padding:5px 10px; border-radius:5px;
+    background:var(--panel); border:1px solid var(--line); color:var(--mint);
   }
 
-  /* ── ABOUT ── */
-  #about { background: #fff; }
-  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
-  .about-text p { color: var(--muted); margin-bottom: 1.1rem; font-size: 1rem; }
-  .about-info { display: flex; flex-direction: column; gap: 1.2rem; }
-  .info-item { display: flex; gap: 1rem; align-items: flex-start; }
-  .info-icon {
-    width: 38px; height: 38px; flex-shrink: 0;
-    background: var(--cream); border: 1px solid var(--border);
-    border-radius: 2px; display: flex; align-items: center; justify-content: center;
-    font-size: 1rem;
-  }
-  .info-key { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-  .info-val { font-weight: 500; font-size: 0.95rem; color: var(--dark); }
+  /* ===== Experience / Project cards ===== */
+  .meta-line{ display:flex; flex-wrap:wrap; gap:6px 14px; padding-left:74px; margin:2px 0 16px 0; font-family:var(--sans); font-size:13px; color:var(--muted); }
+  .meta-line b{ color:var(--paper); font-weight:600; }
+  .bullets{ padding-left:74px; margin:0 0 6px 0; font-family:var(--sans); font-size:14px; line-height:1.75; color:var(--paper); }
+  .bullets li{ margin-bottom:6px; }
+  .bullets li::marker{ color:var(--gold); }
 
-  /* ── SKILLS ── */
-  #skills { background: var(--cream); }
-  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
-  .skill-card {
-    background: #fff; border: 1px solid var(--border);
-    border-radius: 4px; padding: 2rem;
-    transition: box-shadow 0.25s, transform 0.25s;
-  }
-  .skill-card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.08); transform: translateY(-4px); }
-  .skill-card-icon { font-size: 1.6rem; margin-bottom: 1rem; }
-  .skill-card h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.15rem; font-weight: 700;
-    margin-bottom: 0.7rem; color: var(--dark);
-  }
-  .skill-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .pill {
-    background: var(--cream); border: 1px solid var(--border);
-    padding: 0.2rem 0.6rem; border-radius: 2px;
-    font-size: 0.77rem; color: var(--muted); font-weight: 500;
-  }
+  .stack-row{ display:flex; flex-wrap:wrap; gap:8px; padding-left:74px; margin:4px 0 18px 0; }
+  .stack{ font-size:12px; padding:4px 9px; border-radius:4px; background:#1B2C22; color:var(--mint); border:1px solid #2E4B3B; }
 
-  /* ── EXPERIENCE ── */
-  #experience { background: #fff; }
-  .exp-block {
-    border-left: 2px solid var(--border); padding-left: 2.5rem;
-    position: relative; margin-bottom: 3rem;
-  }
-  .exp-block::before {
-    content: '';
-    position: absolute; left: -7px; top: 6px;
-    width: 12px; height: 12px; border-radius: 50%;
-    background: var(--accent); border: 2px solid #fff;
-  }
-  .exp-date {
-    font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--accent); font-weight: 500; margin-bottom: 0.3rem;
-  }
-  .exp-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.4rem; font-weight: 700; color: var(--dark); margin-bottom: 0.2rem;
-  }
-  .exp-company { font-size: 0.9rem; color: var(--muted); margin-bottom: 1.1rem; }
-  .exp-list { list-style: none; }
-  .exp-list li {
-    padding-left: 1.2rem; position: relative;
-    color: var(--muted); font-size: 0.95rem; margin-bottom: 0.55rem;
-  }
-  .exp-list li::before {
-    content: '→'; position: absolute; left: 0;
-    color: var(--accent); font-size: 0.85rem;
-  }
-  .achievement-box {
-    margin-top: 1.5rem;
-    background: var(--cream); border-left: 3px solid var(--accent);
-    padding: 1rem 1.4rem; border-radius: 0 4px 4px 0;
-  }
-  .achievement-box strong { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-  .achievement-box p { font-size: 0.92rem; color: var(--muted); margin-top: 0.3rem; }
+  /* ===== Section title ===== */
+  .sec-head{ padding-left:74px; display:flex; align-items:baseline; gap:10px; margin-top:6px; }
+  .sec-head h2{ font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); font-weight:600; margin:0 0 14px 0; }
 
-  /* ── EDUCATION ── */
-  #education { background: var(--cream); }
-  .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-  .edu-card {
-    background: #fff; border: 1px solid var(--border);
-    border-radius: 4px; padding: 2rem;
+  /* ===== Education ===== */
+  .edu-item{ padding-left:74px; margin-bottom:14px; }
+  .edu-item .school{ font-family:var(--sans); font-weight:600; font-size:14.5px; color:var(--paper); }
+  .edu-item .deg{ font-family:var(--sans); font-size:13px; color:var(--muted); }
+
+  /* ===== Contact ===== */
+  .contact-grid{ padding-left:74px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:10px 0 24px 0; max-width:640px; }
+  .contact-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px;
   }
-  .edu-year { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
-  .edu-degree { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 0.3rem; }
-  .edu-school { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
-  .edu-grade {
-    display: inline-block; background: var(--cream); border: 1px solid var(--border);
-    padding: 0.2rem 0.7rem; border-radius: 2px; font-size: 0.82rem; font-weight: 500;
+  .contact-card .lbl{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:6px; }
+  .contact-card a{ font-family:var(--sans); font-size:14px; color:var(--paper); text-decoration:none; }
+  .contact-card a:hover{ color:var(--gold); }
+
+  /* ===== Status bar ===== */
+  .statusbar{
+    position:sticky; bottom:0; z-index:40;
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--gold); color:#161008;
+    font-size:11.5px; font-weight:600;
+    padding:6px 16px;
+    font-family:var(--mono);
+  }
+  .statusbar .left, .statusbar .right{ display:flex; align-items:center; gap:14px; }
+  .statusbar span{ display:flex; align-items:center; gap:5px; }
+
+  footer.end{
+    padding:40px 28px 100px 74px;
+    font-family:var(--sans); font-size:12.5px; color:var(--comment);
   }
 
-  /* ── CONTACT ── */
-  #contact { background: var(--dark); color: var(--cream); }
-  #contact .section-title { color: var(--cream); }
-  #contact .section-sub { color: rgba(255,255,255,0.5); }
-  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
-  .contact-detail { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
-  .contact-icon {
-    width: 44px; height: 44px; border-radius: 2px;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
-    display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
-  }
-  .contact-label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
-  .contact-val { font-size: 1rem; color: var(--cream); font-weight: 500; }
-  .contact-cta-block { text-align: center; }
-  .contact-big {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 900;
-    line-height: 1.2; margin-bottom: 1.5rem;
-  }
-  .contact-big em { font-style: italic; color: var(--accent); }
-
-  /* ── FOOTER ── */
-  footer {
-    background: #111; color: rgba(255,255,255,0.35);
-    text-align: center; padding: 1.5rem 6vw;
-    font-size: 0.82rem;
-  }
-
-  /* ── ANIMATIONS ── */
-  .fade-in {
-    opacity: 0; transform: translateY(30px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
-  }
-  .fade-in.visible { opacity: 1; transform: none; }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 768px) {
-    #hero { grid-template-columns: 1fr; padding-top: 100px; }
-    .hero-visual { display: none; }
-    .about-grid, .contact-grid, .edu-grid { grid-template-columns: 1fr; }
-    .nav-links, .nav-cta { display: none; }
+  @media (max-width:640px){
+    .gutter-spacer{ width:34px; }
+    .line{ padding-left:48px; }
+    .line::before{ width:34px; padding-right:10px; }
+    .chips,.meta-line,.bullets,.stack-row,.edu-item,.contact-grid,.sec-head{ padding-left:48px; }
+    .block{ padding-right:18px; }
+    .statusbar .right .hide-mobile{ display:none; }
   }
 </style>
 </head>
 <body>
 
-<!-- NAV -->
-<nav>
-  <a class="nav-logo" href="#">SP.</a>
-  <ul class="nav-links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#experience">Experience</a></li>
-    <li><a href="#education">Education</a></li>
-  </ul>
-  <a class="nav-cta" href="#contact">Hire Me</a>
-</nav>
+  <div class="titlebar">
+    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <div class="filename">shanmuga-piriya <strong>· portfolio</strong> — Visual Studio Code</div>
+  </div>
 
-<!-- HERO -->
-<section id="hero">
-  <div class="fade-in">
-    <p class="hero-label">Hello, I'm Shanmuga Piriya</p>
-    <h1 class="hero-headline">I build scalable <em>web apps</em> that users love.</h1>
-    <p class="hero-sub">MERN Stack Developer with 2.5 years of experience crafting secure, high-performance full-stack applications.</p>
-    <div class="hero-btns">
-      <a href="#experience" class="btn-primary">View My Work</a>
-      <a href="#contact" class="btn-outline">Get in Touch</a>
-    </div>
+  <div class="tabbar" role="tablist" aria-label="Portfolio sections">
+    <button class="tab" data-target="about"><span class="sq"></span>About.jsx</button>
+    <button class="tab" data-target="skills"><span class="sq"></span>Skills.js</button>
+    <button class="tab" data-target="experience"><span class="sq"></span>Experience.jsx</button>
+    <button class="tab" data-target="projects"><span class="sq"></span>Projects.jsx</button>
+    <button class="tab" data-target="education"><span class="sq"></span>Education.js</button>
+    <button class="tab" data-target="contact"><span class="sq"></span>Contact.jsx</button>
   </div>
-  <div class="hero-visual fade-in">
-    <div class="hero-visual-name">Shanmuga Piriya</div>
-    <div class="hero-visual-role">MERN Stack Developer</div>
-    <div class="stat-row">
-      <div>
-        <span class="stat-num">2.5</span>
-        <div class="stat-label">Years Experience</div>
-      </div>
-      <div>
-        <span class="stat-num">10+</span>
-        <div class="stat-label">Technologies</div>
-      </div>
-      <div>
-        <span class="stat-num">∞</span>
-        <div class="stat-label">Bugs Fixed</div>
-      </div>
-    </div>
-    <div class="hero-tags">
-      <span class="tag">React.js</span>
-      <span class="tag">Node.js</span>
-      <span class="tag">MongoDB</span>
-      <span class="tag">Express.js</span>
-      <span class="tag">REST APIs</span>
-      <span class="tag">OTP Auth</span>
-    </div>
-  </div>
-</section>
 
-<!-- ABOUT -->
-<section id="about">
-  <div class="about-grid fade-in">
-    <div class="about-text">
-      <p class="section-label">About Me</p>
-      <div class="divider"></div>
-      <h2 class="section-title">Goal-oriented developer who ships.</h2>
-      <p>I'm a MERN Stack Developer currently working at <strong>Business Core Solutions, Chennai</strong>, where I help build Anugal — an AI-powered User Access Management system focused on identity and security.</p>
-      <p>I specialise in building responsive, user-centric web applications from end to end — from polished React frontends to robust Node.js APIs and MongoDB data layers.</p>
-      <p>My strengths lie in debugging complex issues, performance optimisation, and strengthening application security. I enjoy writing clean code that scales.</p>
-    </div>
-    <div class="about-info">
-      <div class="info-item">
-        <div class="info-icon">📧</div>
-        <div>
-          <div class="info-key">Email</div>
-          <div class="info-val">priyamuthuraman2002@gmail.com</div>
-        </div>
-      </div>
-      <div class="info-item">
-        <div class="info-icon">📞</div>
-        <div>
-          <div class="info-key">Phone</div>
-          <div class="info-val">7904931581</div>
-        </div>
-      </div>
-      <div class="info-item">
-        <div class="info-icon">📍</div>
-        <div>
-          <div class="info-key">Location</div>
-          <div class="info-val">Chennai, Tamil Nadu</div>
-        </div>
-      </div>
-      <div class="info-item">
-        <div class="info-icon">🎓</div>
-        <div>
-          <div class="info-key">Education</div>
-          <div class="info-val">B.Sc Mathematics — Sri Paramakalyani College</div>
-        </div>
-      </div>
-      <div class="info-item">
-        <div class="info-icon">💼</div>
-        <div>
-          <div class="info-key">Currently At</div>
-          <div class="info-val">Business Core Solutions</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+  <div class="editor">
+    <main>
 
-<!-- SKILLS -->
-<section id="skills">
-  <div class="fade-in">
-    <p class="section-label">Expertise</p>
-    <div class="divider"></div>
-    <h2 class="section-title">My key areas of expertise.</h2>
-    <p class="section-sub">A full-stack toolkit that covers everything from pixel-perfect UIs to secure, scalable backend systems.</p>
-  </div>
-  <div class="skills-grid fade-in">
-    <div class="skill-card">
-      <div class="skill-card-icon">🎨</div>
-      <h3>Frontend Development</h3>
-      <div class="skill-pills">
-        <span class="pill">HTML5</span>
-        <span class="pill">CSS3</span>
-        <span class="pill">JavaScript ES6+</span>
-        <span class="pill">React.js</span>
-        <span class="pill">Material UI</span>
-        <span class="pill">Bootstrap</span>
-      </div>
-    </div>
-    <div class="skill-card">
-      <div class="skill-card-icon">⚙️</div>
-      <h3>Backend Development</h3>
-      <div class="skill-pills">
-        <span class="pill">Node.js</span>
-        <span class="pill">Express.js</span>
-        <span class="pill">MongoDB</span>
-        <span class="pill">REST APIs</span>
-      </div>
-    </div>
-    <div class="skill-card">
-      <div class="skill-card-icon">🔐</div>
-      <h3>Security & Auth</h3>
-      <div class="skill-pills">
-        <span class="pill">OTP Authentication</span>
-        <span class="pill">Vulnerability Fixing</span>
-        <span class="pill">Access Control</span>
-        <span class="pill">Security Hardening</span>
-      </div>
-    </div>
-    <div class="skill-card">
-      <div class="skill-card-icon">🛠️</div>
-      <h3>Tools & Practices</h3>
-      <div class="skill-pills">
-        <span class="pill">Git</span>
-        <span class="pill">VS Code</span>
-        <span class="pill">Postman</span>
-        <span class="pill">Debugging</span>
-        <span class="pill">Performance Optimization</span>
-      </div>
-    </div>
-  </div>
-</section>
+      <!-- ABOUT -->
+      <section id="about" class="block hero">
+        <div class="sec-head" style="padding-left:0; margin-bottom:0;"></div>
+        <div class="line"><span class="code"><span class="kw">import</span> { Developer } <span class="kw">from</span> <span class="str">'./core'</span><span class="punc">;</span></span></div>
+        <div class="line">&nbsp;</div>
+        <div class="line"><span class="code com">// Frontend React.js Developer · Chennai, Tamil Nadu</span></div>
+        <div class="line"><span class="code com">// 2.6 years experience · Immediate Joiner</span></div>
+        <div class="line">&nbsp;</div>
+        <div class="line hl"><span class="code"><span class="kw">export default function</span> <span class="tag">ShanmugaPiriya</span><span class="punc">() {</span></span></div>
+        <div class="line"><span class="code" style="padding-left:20px;"><span class="kw">return</span> <span class="punc">(</span></span></div>
+        <div class="line"><span class="code" style="padding-left:40px;">&lt;<span class="tag">Developer</span></span></div>
+        <div class="line"><span class="code" style="padding-left:60px;"><span class="prop">role</span>=<span class="str">"React.js Frontend Developer"</span></span></div>
+        <div class="line"><span class="code" style="padding-left:60px;"><span class="prop">stack</span>=<span class="str">"JS · TS · Redux Toolkit · Tailwind"</span></span></div>
+        <div class="line"><span class="code" style="padding-left:60px;"><span class="prop">status</span>=<span class="str">"Available immediately"</span></span></div>
+        <div class="line"><span class="code" style="padding-left:40px;">/&gt;</span></div>
+        <div class="line"><span class="code" style="padding-left:20px;"><span class="punc">)</span><span class="cursor"></span></span></div>
+        <div class="line"><span class="code"><span class="punc">}</span></span></div>
 
-<!-- EXPERIENCE -->
-<section id="experience">
-  <div class="fade-in">
-    <p class="section-label">Work History</p>
-    <div class="divider"></div>
-    <h2 class="section-title">Where I've worked.</h2>
-  </div>
-  <div class="fade-in">
-    <div class="exp-block">
-      <div class="exp-date">2024 – Present</div>
-      <div class="exp-title">MERN Stack Developer</div>
-      <div class="exp-company">Business Core Solutions · Chennai</div>
-      <ul class="exp-list">
-        <li>Contributed to <strong>Anugal</strong>, an AI-powered User Access Management application for secure identity and access control.</li>
-        <li>Implemented <strong>OTP-based login authentication</strong> to enhance application security.</li>
-        <li>Fixed multiple critical security vulnerabilities, strengthening overall application stability.</li>
-        <li>Developed and delivered several new features and enhancements to improve functionality and UX.</li>
-        <li>Collaborated with the team to design and build <strong>scalable RESTful APIs</strong> using Node.js and Express.js.</li>
-        <li>Built responsive and dynamic frontend components using <strong>React.js</strong> and Material UI.</li>
-      </ul>
-      <div class="achievement-box">
-        <strong>🏆 Key Achievement</strong>
-        <p>Successfully improved application security by implementing OTP authentication and resolving critical vulnerabilities, resulting in a more stable and secure product.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- EDUCATION -->
-<section id="education">
-  <div class="fade-in">
-    <p class="section-label">Education</p>
-    <div class="divider"></div>
-    <h2 class="section-title">Academic background.</h2>
-  </div>
-  <div class="edu-grid fade-in">
-    <div class="edu-card">
-      <div class="edu-year">2019 – 2022</div>
-      <div class="edu-degree">Bachelor of Mathematics</div>
-      <div class="edu-school">Sri Paramakalyani College</div>
-      <span class="edu-grade">Grade: A</span>
-    </div>
-    <div class="edu-card">
-      <div class="edu-year">2017 – 2019</div>
-      <div class="edu-degree">Higher Secondary Education</div>
-      <div class="edu-school">Amali Girls Hr Sec School</div>
-      <span class="edu-grade">10th – 89%</span>&nbsp;
-      <span class="edu-grade">12th – 63%</span>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section id="contact">
-  <div class="contact-grid fade-in">
-    <div>
-      <p class="section-label" style="color:var(--accent)">Get In Touch</p>
-      <div class="divider"></div>
-      <div class="contact-detail">
-        <div class="contact-icon">📧</div>
-        <div>
-          <div class="contact-label">Email</div>
-          <div class="contact-val">priyamuthuraman2002@gmail.com</div>
+        <div style="padding-left:74px; max-width:620px; margin-top:8px;">
+          <p class="prose">Frontend developer with 2.6 years building responsive, high-performance web apps in React. Converts Figma designs into pixel-perfect, cross-browser interfaces &mdash; with a habit of shipping clean state management, fast load times, and code that survives a review.</p>
         </div>
-      </div>
-      <div class="contact-detail">
-        <div class="contact-icon">📞</div>
-        <div>
-          <div class="contact-label">Phone</div>
-          <div class="contact-val">7904931581</div>
+
+        <div class="badges" style="padding-left:74px;">
+          <span class="badge pulse"><span class="led"></span>Immediate joiner</span>
+          <span class="badge">Chennai, Tamil Nadu</span>
+          <span class="badge">Tamil (Native) · English (Professional)</span>
         </div>
-      </div>
-      <div class="contact-detail">
-        <div class="contact-icon">📍</div>
-        <div>
-          <div class="contact-label">Location</div>
-          <div class="contact-val">Chennai, Tamil Nadu, India</div>
+
+        <div class="contact-row" style="padding-left:74px;">
+          <a class="btn" href="mailto:priyamuthuraman2002@gmail.com">Say hello →</a>
+          <a class="btn ghost" href="tel:+917904931581">Call · 79049 31581</a>
         </div>
-      </div>
+      </section>
+
+      <!-- SKILLS -->
+      <section id="skills" class="block">
+        <div class="line"><span class="code"><span class="kw">export const</span> <span class="tag">skills</span> = <span class="punc">{</span></span></div>
+
+        <div class="line"><span class="code" style="padding-left:20px;"><span class="key prop">core</span>: <span class="punc">[</span></span></div>
+        <div class="chips">
+          <span class="chip">JavaScript (ES6+)</span><span class="chip">TypeScript</span><span class="chip">HTML5</span><span class="chip">CSS3</span>
+        </div>
+
+        <div class="line"><span class="code" style="padding-left:20px;"><span class="key prop">react</span>: <span class="punc">[</span></span></div>
+        <div class="chips">
+          <span class="chip">React.js</span><span class="chip">Hooks</span><span class="chip">Context API</span><span class="chip">React Router</span><span class="chip">HOCs</span><span class="chip">Component Architecture</span>
+        </div>
+
+        <div class="line"><span class="code" style="padding-left:20px;"><span class="key prop">state</span>: <span class="punc">[</span></span></div>
+        <div class="chips">
+          <span class="chip">Redux</span><span class="chip">Redux Toolkit</span><span class="chip">Context API</span>
+        </div>
+
+        <div class="line"><span class="code" style="padding-left:20px;"><span class="key prop">styling</span>: <span class="punc">[</span></span></div>
+        <div class="chips">
+          <span class="chip">Tailwind CSS</span><span class="chip">Material UI</span><span class="chip">Bootstrap</span><span class="chip">Flexbox</span><span class="chip">CSS Grid</span><span class="chip">Cross-browser</span>
+        </div>
+
+        <div class="line"><span class="code" style="padding-left:20px;"><span class="key prop">api</span>: <span class="punc">[</span></span></div>
+        <div class="chips">
+          <span class="chip">REST APIs</span><span class="chip">Axios</span><span class="chip">Fetch API</span><span class="chip">Async/Await</span>
+        </div>
+
+        <div class="line"><span class="code" style="padding-left:20px;"><span class="key prop">performance</span>: <span class="punc">[</span></span></div>
+        <div class="chips">
+          <span class="chip">Code Splitting</span><span class="chip">Lazy Loading</span><span class="chip">useMemo</span><span class="chip">useCallback</span><span class="chip">Tree Shaking</span>
+        </div>
+
+        <div class="line"><span class="code" style="padding-left:20px;"><span class="key prop">workflow</span>: <span class="punc">[</span></span></div>
+        <div class="chips">
+          <span class="chip">Git &amp; GitHub</span><span class="chip">Agile / Scrum</span><span class="chip">Code Review</span><span class="chip">Debugging</span><span class="chip">Accessibility (a11y)</span>
+        </div>
+
+        <div class="line"><span class="code"><span class="punc">};</span><span class="cursor"></span></span></div>
+      </section>
+
+      <!-- EXPERIENCE -->
+      <section id="experience" class="block">
+        <div class="line"><span class="code"><span class="kw">const</span> <span class="tag">experience</span> = <span class="punc">{</span></span></div>
+        <div class="meta-line">
+          <span><b>Frontend Developer</b> · Business Core Solutions, Chennai</span>
+          <span>2024 — 2026</span>
+        </div>
+        <div class="line"><span class="code" style="padding-left:20px;"><span class="prop">highlights</span>: <span class="punc">[</span></span></div>
+        <ul class="bullets">
+          <li>Developed and maintained responsive, cross-browser user-facing features in React.js, Tailwind CSS, and Material UI, contributing reusable components to the shared library.</li>
+          <li>Converted Figma UI/UX designs into pixel-accurate, interactive React components using HTML5, CSS3, JavaScript (ES6+), and TypeScript.</li>
+          <li>Built user management, role, and access control modules integrated with REST APIs via Axios, including error handling and loading states.</li>
+          <li>Managed global state with Redux &amp; Redux Toolkit, improving data-flow consistency and cutting prop-drilling across deeply nested components.</li>
+          <li>Optimized applications via code splitting, lazy loading, and memoization (<code>useMemo</code>, <code>useCallback</code>), reducing unnecessary re-renders.</li>
+          <li>Implemented OTP-based login with real-time validation and secure token handling, plus a multi-format file upload / preview / email-attachment system (PNG, JPG, XLSX, DOCX).</li>
+          <li>Collaborated with backend developers, designers, and product owners in Agile/Scrum &mdash; sprint planning, stand-ups, retrospectives.</li>
+          <li>Used Git/GitHub for version control, branching, and merge-conflict resolution across the team.</li>
+        </ul>
+        <div class="line"><span class="code"><span class="punc">};</span><span class="cursor"></span></span></div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="projects" class="block">
+        <div class="line"><span class="code"><span class="kw">function</span> <span class="tag">Anugal</span><span class="punc">()</span> <span class="com">// AI-powered user access management</span></span></div>
+        <div class="meta-line">
+          <span>Business Core Solutions · 2024 — 2026</span>
+        </div>
+        <div class="stack-row">
+          <span class="stack">React.js</span><span class="stack">TypeScript</span><span class="stack">Redux Toolkit</span><span class="stack">Tailwind CSS</span><span class="stack">Material UI</span><span class="stack">Axios</span><span class="stack">REST APIs</span><span class="stack">Figma</span>
+        </div>
+        <ul class="bullets">
+          <li>Built dynamic, reusable React components for role-based dashboards, user lists, permission panels, and activity logs.</li>
+          <li>Implemented user, role, and permission management modules through REST API integration.</li>
+          <li>Applied protected-route logic and conditional rendering for UI-level access control based on user roles.</li>
+          <li>Improved load time via lazy loading, code-splitting, and optimized asset delivery.</li>
+        </ul>
+      </section>
+
+      <!-- EDUCATION -->
+      <section id="education" class="block">
+        <div class="line"><span class="code"><span class="kw">const</span> <span class="tag">education</span> = <span class="punc">[</span></span></div>
+        <div class="edu-item">
+          <div class="school">Bachelor of Mathematics — Sri Paramakalyani College</div>
+          <div class="deg">Grade: A &nbsp;·&nbsp; 2019 – 2022</div>
+        </div>
+        <div class="edu-item">
+          <div class="school">Higher Secondary Education — Amali Girls Hr. Sec. School</div>
+          <div class="deg">12th: 63% &nbsp;·&nbsp; 10th: 89% &nbsp;·&nbsp; 2017 – 2019</div>
+        </div>
+        <div class="line"><span class="code"><span class="punc">];</span><span class="cursor"></span></span></div>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact" class="block">
+        <div class="line"><span class="code"><span class="kw">export const</span> <span class="tag">contact</span> = <span class="punc">{</span></span></div>
+        <div class="contact-grid">
+          <div class="contact-card">
+            <div class="lbl">Email</div>
+            <a href="mailto:priyamuthuraman2002@gmail.com">priyamuthuraman2002@gmail.com</a>
+          </div>
+          <div class="contact-card">
+            <div class="lbl">Phone</div>
+            <a href="tel:+917904931581">+91 79049 31581</a>
+          </div>
+          <div class="contact-card">
+            <div class="lbl">Location</div>
+            <a href="#" style="pointer-events:none;">Chennai, Tamil Nadu, India</a>
+          </div>
+          <div class="contact-card">
+            <div class="lbl">Elsewhere</div>
+            <a href="#" style="pointer-events:none;">LinkedIn · GitHub · Portfolio</a>
+          </div>
+        </div>
+        <div class="line"><span class="code"><span class="punc">};</span></span></div>
+        <div class="line">&nbsp;</div>
+        <div class="line"><span class="code"><span class="kw">function</span> <span class="tag">sendMessage</span><span class="punc">() {</span></span></div>
+        <div class="line"><span class="code" style="padding-left:20px;">window.location.href = <span class="str">`mailto:${contact.email}`</span><span class="punc">;</span></span></div>
+        <div class="line"><span class="code"><span class="punc">}</span><span class="cursor"></span></span></div>
+        <div class="contact-row" style="padding-left:74px; margin-top:20px;">
+          <a class="btn" href="mailto:priyamuthuraman2002@gmail.com">sendMessage() →</a>
+        </div>
+      </section>
+
+      <footer class="end">
+        Built &amp; maintained by Shanmuga Piriya · last commit 2026
+      </footer>
+    </main>
+  </div>
+
+  <div class="statusbar">
+    <div class="left">
+      <span>⌥ main</span>
+      <span class="hide-mobile" id="statusFile">About.jsx</span>
     </div>
-    <div class="contact-cta-block">
-      <p class="contact-big">Let's build something <em>great</em> together.</p>
-      <a href="mailto:priyamuthuraman2002@gmail.com" class="btn-primary">Send Me a Message</a>
+    <div class="right">
+      <span class="hide-mobile">UTF-8</span>
+      <span class="hide-mobile">Spaces: 2</span>
+      <span>JSX</span>
     </div>
   </div>
-</section>
 
-<!-- FOOTER -->
-<footer>
-  <p>© 2025 Shanmuga Piriya · MERN Stack Developer · Chennai, Tamil Nadu</p>
-</footer>
+  <script>
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const sections = tabs.map(t => document.getElementById(t.dataset.target));
+    const statusFile = document.getElementById('statusFile');
+    const fileNames = {about:'About.jsx',skills:'Skills.js',experience:'Experience.jsx',projects:'Projects.jsx',education:'Education.js',contact:'Contact.jsx'};
 
-<script>
-  // Fade-in on scroll
-  const fades = document.querySelectorAll('.fade-in');
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
-  }, { threshold: 0.12 });
-  fades.forEach(el => observer.observe(el));
-</script>
+    tabs.forEach(tab=>{
+      tab.addEventListener('click', ()=>{
+        const el = document.getElementById(tab.dataset.target);
+        if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    });
+
+    function setActive(id){
+      tabs.forEach(t=>t.classList.toggle('active', t.dataset.target===id));
+      if(statusFile && fileNames[id]) statusFile.textContent = fileNames[id];
+    }
+
+    const observer = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          setActive(entry.target.id);
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+
+    sections.forEach(s=> s && observer.observe(s));
+    setActive('about');
+  </script>
+
 </body>
 </html>
